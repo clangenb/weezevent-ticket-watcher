@@ -112,8 +112,9 @@ cron. Which launchd job depends on how the Mini is used:
 independent of any GUI login, as a chosen non-root user — the right fit when no
 one is logged into the desktop. The shipped
 [`launchd/com.weezwatcher.daemon.plist`](launchd/com.weezwatcher.daemon.plist)
-has absolute paths and `UserName` baked in for this machine; adjust them if you
-relocate the repo or run as a different account. Install (needs sudo):
+uses `__USER__` and `__REPO__` placeholders — replace them with the account that
+owns the checkout and the repo's absolute path before installing. Install (needs
+sudo):
 
 ```bash
 sudo cp launchd/com.weezwatcher.daemon.plist /Library/LaunchDaemons/com.weezwatcher.plist

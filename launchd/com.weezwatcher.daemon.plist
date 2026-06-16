@@ -2,9 +2,10 @@
 <!--
   LaunchDaemon for weezwatcher on a headless Mac Mini.
 
-  Runs at boot under a non-root user (claude-dev), independent of any GUI login
-  session, and is kept alive. Paths and UserName below are specific to THIS
-  machine; adjust if you move the repo or run as a different account.
+  Runs at boot under a non-root user, independent of any GUI login session, and
+  is kept alive. Before installing, replace the __USER__ and __REPO__
+  placeholders below with the account that owns the checkout and the repo's
+  absolute path (e.g. UserName "alice", __REPO__ "/Users/alice/weezevent-ticket-watcher").
 
   Install (run as an admin; these need sudo):
     sudo cp launchd/com.weezwatcher.daemon.plist /Library/LaunchDaemons/com.weezwatcher.plist
@@ -25,18 +26,18 @@
 
     <!-- Run as this non-root user (owns the repo, .env and .venv). -->
     <key>UserName</key>
-    <string>claude-dev</string>
+    <string>__USER__</string>
     <key>GroupName</key>
     <string>staff</string>
 
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/claude-dev/repos/weezevent-ticket-watcher/.venv/bin/weezwatcher</string>
+        <string>__REPO__/.venv/bin/weezwatcher</string>
     </array>
 
     <!-- CWD: python-dotenv loads ./.env from here. -->
     <key>WorkingDirectory</key>
-    <string>/Users/claude-dev/repos/weezevent-ticket-watcher</string>
+    <string>__REPO__</string>
 
     <key>RunAtLoad</key>
     <true/>
@@ -48,8 +49,8 @@
     <integer>30</integer>
 
     <key>StandardOutPath</key>
-    <string>/Users/claude-dev/repos/weezevent-ticket-watcher/weezwatcher.out.log</string>
+    <string>__REPO__/weezwatcher.out.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/claude-dev/repos/weezevent-ticket-watcher/weezwatcher.err.log</string>
+    <string>__REPO__/weezwatcher.err.log</string>
 </dict>
 </plist>
