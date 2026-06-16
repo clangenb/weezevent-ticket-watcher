@@ -87,23 +87,45 @@ docker compose up -d   # builds, runs detached, restarts unless stopped
 docker compose logs -f
 ```
 
-State persists in `./state.json` (bind-mounted), so restarts don't re-alert.
+State persists in the named volume `weezwatcher-state` (mounted at `/data`), so
+restarts don't re-alert.
 
 ### launchd (macOS — recommended for a Mac Mini)
 
-`weezwatcher` is a long-running loop, so a `KeepAlive` launchd **agent** is
-cleaner than cron. Edit
-[`launchd/com.weezwatcher.agent.plist`](launchd/com.weezwatcher.agent.plist) and
-replace the two `__REPO__` placeholders with this repo's absolute path (and
-`__USER__`-derived paths if you moved it). Then:
+`weezwatcher` is a long-running loop, so launchd with `KeepAlive` is cleaner than
+cron. Which launchd job depends on how the Mini is used:
+
+**LaunchDaemon (recommended for a headless / always-on Mini).** Runs at boot,
+independent of any GUI login, as a chosen non-root user — the right fit when no
+one is logged into the desktop. The shipped
+[`launchd/com.weezwatcher.daemon.plist`](launchd/com.weezwatcher.daemon.plist)
+has absolute paths and `UserName` baked in for this machine; adjust them if you
+relocate the repo or run as a different account. Install (needs sudo):
+
+```bash
+sudo cp launchd/com.weezwatcher.daemon.plist /Library/LaunchDaemons/com.weezwatcher.plist
+sudo chown root:wheel /Library/LaunchDaemons/com.weezwatcher.plist
+sudo chmod 644        /Library/LaunchDaemons/com.weezwatcher.plist
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.weezwatcher.plist   # start now + at boot
+
+sudo launchctl print     system/com.weezwatcher     # status
+sudo launchctl kickstart -k system/com.weezwatcher  # restart after editing .env/code
+sudo launchctl bootout   system/com.weezwatcher     # stop + unload
+```
+
+**LaunchAgent (only if a user is logged into the desktop).** No sudo, but it
+runs only while that user has an active GUI session, so it won't survive a
+reboot on a headless box. Edit the two `__REPO__` placeholders in
+[`launchd/com.weezwatcher.agent.plist`](launchd/com.weezwatcher.agent.plist),
+then:
 
 ```bash
 cp launchd/com.weezwatcher.agent.plist ~/Library/LaunchAgents/
-launchctl load   ~/Library/LaunchAgents/com.weezwatcher.agent.plist   # start + run at login
-launchctl unload ~/Library/LaunchAgents/com.weezwatcher.agent.plist   # stop
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.weezwatcher.agent.plist   # start
+launchctl bootout   gui/$(id -u)/com.weezwatcher.agent                                # stop
 ```
 
-Logs go to `weezwatcher.out.log` / `weezwatcher.err.log` in the repo.
+Either way, logs go to `weezwatcher.out.log` / `weezwatcher.err.log` in the repo.
 
 Prefer cron with the one-shot mode instead? Add:
 
