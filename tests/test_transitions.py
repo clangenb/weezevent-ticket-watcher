@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from weezwatcher.models import Tier
-from weezwatcher.state import merge_state, newly_available
+from weezwatcher.state import merge_state, newly_available, newly_unavailable
 
 
 def tier(name: str, qty: int) -> Tier:
@@ -26,6 +26,23 @@ def test_already_available_does_not_refire() -> None:
 def test_unavailable_never_fires() -> None:
     assert newly_available({}, [tier("Early Bird", 0)]) == []
     assert newly_available({"Early Bird": True}, [tier("Early Bird", 0)]) == []
+
+
+def test_sold_out_again_fires_only_after_being_available() -> None:
+    # Was available, now gone -> fires.
+    assert [t.name for t in newly_unavailable({"Early Bird": True}, [tier("Early Bird", 0)])] == [
+        "Early Bird"
+    ]
+
+
+def test_sold_out_again_does_not_fire_if_never_available() -> None:
+    # Never recorded available -> no "gone" alert.
+    assert newly_unavailable({}, [tier("Early Bird", 0)]) == []
+    assert newly_unavailable({"Early Bird": False}, [tier("Early Bird", 0)]) == []
+
+
+def test_sold_out_again_does_not_fire_while_still_available() -> None:
+    assert newly_unavailable({"Early Bird": True}, [tier("Early Bird", 2)]) == []
 
 
 def test_merge_state_records_current_availability() -> None:

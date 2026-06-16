@@ -41,3 +41,20 @@ def test_bad_target_path_raises() -> None:
 def test_invalid_backend_raises() -> None:
     with pytest.raises(ConfigError):
         load_config({**BASE, "NOTIFY_BACKEND": "carrier-pigeon"})
+
+
+def test_notify_on_unavailable_defaults_off_and_parses() -> None:
+    assert load_config(BASE).notify_on_unavailable is False
+    assert load_config({**BASE, "NOTIFY_ON_UNAVAILABLE": "true"}).notify_on_unavailable is True
+    assert load_config({**BASE, "NOTIFY_ON_UNAVAILABLE": "0"}).notify_on_unavailable is False
+
+
+def test_digest_hours_convert_to_seconds() -> None:
+    assert load_config(BASE).digest_interval_seconds == 0
+    assert load_config({**BASE, "DIGEST_INTERVAL_HOURS": "24"}).digest_interval_seconds == 86400
+    assert load_config({**BASE, "DIGEST_INTERVAL_HOURS": "0.5"}).digest_interval_seconds == 1800
+
+
+def test_digest_hours_invalid_raises() -> None:
+    with pytest.raises(ConfigError):
+        load_config({**BASE, "DIGEST_INTERVAL_HOURS": "soon"})

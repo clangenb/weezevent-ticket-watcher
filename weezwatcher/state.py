@@ -49,6 +49,15 @@ def newly_available(prev: State, watched: list[Tier]) -> list[Tier]:
     return fired
 
 
+def newly_unavailable(prev: State, watched: list[Tier]) -> list[Tier]:
+    """Watched tiers that just sold out (were recorded available, now are not).
+
+    Only fires for tiers previously seen as available, so a tier that was always
+    sold out never produces a "gone" alert.
+    """
+    return [tier for tier in watched if not tier.available and prev.get(tier.name) is True]
+
+
 def merge_state(prev: State, watched: list[Tier]) -> State:
     """Return prev updated with the current availability of watched tiers.
 

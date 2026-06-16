@@ -38,6 +38,8 @@ class Config:
     telegram_chat_id: str | None
     ntfy_server: str
     ntfy_topic: str | None
+    notify_on_unavailable: bool
+    digest_interval_seconds: int
 
 
 def _slug_from_target(target_url: str) -> str:
@@ -55,6 +57,12 @@ def _poll_url(target_url: str, api_base: str) -> str:
 
 def _split_csv(value: str) -> list[str]:
     return [item.strip().lower() for item in value.split(",") if item.strip()]
+
+
+def _as_bool(value: str | None, *, default: bool = False) -> bool:
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def load_config(env: dict[str, str] | None = None) -> Config:
@@ -83,6 +91,11 @@ def load_config(env: dict[str, str] | None = None) -> Config:
     if backend not in {"telegram", "ntfy"}:
         raise ConfigError(f"NOTIFY_BACKEND must be 'telegram' or 'ntfy', got {backend!r}")
 
+    try:
+        digest_hours = float(env.get("DIGEST_INTERVAL_HOURS", "0") or "0")
+    except ValueError as exc:
+        raise ConfigError("DIGEST_INTERVAL_HOURS must be a number") from exc
+
     return Config(
         target_url=target_url,
         poll_url=_poll_url(target_url, api_base),
@@ -95,4 +108,6 @@ def load_config(env: dict[str, str] | None = None) -> Config:
         telegram_chat_id=env.get("TELEGRAM_CHAT_ID") or None,
         ntfy_server=env.get("NTFY_SERVER", DEFAULT_NTFY_SERVER).strip() or DEFAULT_NTFY_SERVER,
         ntfy_topic=env.get("NTFY_TOPIC") or None,
+        notify_on_unavailable=_as_bool(env.get("NOTIFY_ON_UNAVAILABLE")),
+        digest_interval_seconds=max(0, int(digest_hours * 3600)),
     )

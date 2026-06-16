@@ -75,9 +75,22 @@ weezwatcher --test-notify     # sends a test message and exits
 ```bash
 weezwatcher            # run the polling loop (Ctrl-C to stop)
 weezwatcher --once     # single poll then exit (for cron / testing)
+weezwatcher --status   # print current availability of ALL tiers and exit
 ```
 
-Logs are structured JSON lines on stdout.
+`--status` is a read-only query (no notification needed) that prints every tier
+across all groups with its price and current availability. Logs from the loop
+are structured JSON lines on stdout.
+
+### Optional alerts
+
+Two extra behaviours, both off by default, configured in `.env`:
+
+- `NOTIFY_ON_UNAVAILABLE=true` — also alert when a watched tier goes from
+  available back to sold out (pairs with the "available" alert so you know a
+  window closed). Watched tiers only.
+- `DIGEST_INTERVAL_HOURS=24` — push a periodic digest of *all* tiers'
+  availability every N hours (`0` disables it). Fractional values allowed.
 
 ### Docker
 

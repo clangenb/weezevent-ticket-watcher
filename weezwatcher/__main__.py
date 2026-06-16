@@ -9,7 +9,7 @@ import sys
 from .config import ConfigError, load_config
 from .logging_setup import configure_logging
 from .notify import build_notifier
-from .watcher import poll_once, run_loop
+from .watcher import fetch_tiers, poll_once, run_loop, summarize_tiers
 
 log = logging.getLogger("weezwatcher")
 
@@ -30,6 +30,11 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         action="store_true",
         help="Send a test notification with the configured backend and exit.",
     )
+    group.add_argument(
+        "--status",
+        action="store_true",
+        help="Print current availability of all tiers and exit (no notification).",
+    )
     return parser.parse_args(argv)
 
 
@@ -39,8 +44,21 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         config = load_config()
+    except ConfigError as exc:
+        log.error("config_error", extra={"error": str(exc)})
+        return 2
+
+    # --status is a read-only query and needs no notification credentials.
+    if args.status:
+        tiers = fetch_tiers(config)
+        if tiers is None:
+            return 1
+        print(summarize_tiers(tiers))
+        return 0
+
+    try:
         notifier = build_notifier(config)
-    except (ConfigError, ValueError) as exc:
+    except ValueError as exc:
         log.error("config_error", extra={"error": str(exc)})
         return 2
 
