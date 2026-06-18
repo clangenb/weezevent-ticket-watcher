@@ -124,8 +124,22 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/com.weezwatcher.plist   #
 
 sudo launchctl print     system/com.weezwatcher     # status
 sudo launchctl kickstart -k system/com.weezwatcher  # restart after editing .env/code
-sudo launchctl bootout   system/com.weezwatcher     # stop + unload
+sudo launchctl bootout   system/com.weezwatcher     # stop now (see "Stopping" to keep it off)
 ```
+
+**Stopping the daemon.** `bootout` stops it immediately, but it returns on the
+next reboot (launchd reloads `/Library/LaunchDaemons` at boot). To stop it *and*
+keep it from restarting, while leaving it installed for easy resume:
+
+```bash
+sudo launchctl disable system/com.weezwatcher   # persist "off" across reboots
+sudo launchctl bootout system/com.weezwatcher   # stop the running instance now
+```
+
+Resume later with `sudo launchctl enable system/com.weezwatcher && sudo launchctl
+bootstrap system /Library/LaunchDaemons/com.weezwatcher.plist`. To uninstall
+completely, run `bootout` and then
+`sudo rm /Library/LaunchDaemons/com.weezwatcher.plist`.
 
 **LaunchAgent (only if a user is logged into the desktop).** No sudo, but it
 runs only while that user has an active GUI session, so it won't survive a
