@@ -1,5 +1,7 @@
 # weezwatcher
 
+[![CI](https://github.com/clangenb/weezevent-ticket-watcher/actions/workflows/ci.yml/badge.svg)](https://github.com/clangenb/weezevent-ticket-watcher/actions/workflows/ci.yml)
+
 A small, alert-only watcher for [Weezevent](https://weezevent.com) ticket
 availability. It polls a ticket widget's public JSON endpoint and pushes you a
 notification the moment a watched (cheap) tier flips from sold-out to available,
