@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LaunchDaemon for weezwatcher on a headless Mac Mini.
+
+  Runs at boot under a non-root user, independent of any GUI login session, and
+  is kept alive. Before installing, replace the __USER__ and __REPO__
+  placeholders below with the account that owns the checkout and the repo's
+  absolute path (e.g. UserName "alice", __REPO__ "/Users/alice/weezevent-ticket-watcher").
+
+  Install (run as an admin; these need sudo):
+    sudo cp launchd/com.weezwatcher.daemon.plist /Library/LaunchDaemons/com.weezwatcher.plist
+    sudo chown root:wheel /Library/LaunchDaemons/com.weezwatcher.plist
+    sudo chmod 644        /Library/LaunchDaemons/com.weezwatcher.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/com.weezwatcher.plist
+
+  Manage:
+    sudo launchctl print     system/com.weezwatcher        # status
+    sudo launchctl kickstart -k system/com.weezwatcher      # restart (after editing .env/code)
+    sudo launchctl bootout   system/com.weezwatcher         # stop + unload
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.weezwatcher</string>
+
+    <!-- Run as this non-root user (owns the repo, .env and .venv). -->
+    <key>UserName</key>
+    <string>__USER__</string>
+    <key>GroupName</key>
+    <string>staff</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__REPO__/.venv/bin/weezwatcher</string>
+    </array>
+
+    <!-- CWD: python-dotenv loads ./.env from here. -->
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+
+    <!-- Don't thrash if it exits immediately (e.g. missing creds). -->
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/weezwatcher.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/weezwatcher.err.log</string>
+</dict>
+</plist>

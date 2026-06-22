@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent for weezwatcher (long-running loop, KeepAlive).
+
+  Before loading, replace BOTH __REPO__ placeholders with this repo's absolute
+  path, e.g. /Users/youruser/repos/weezevent-ticket-watcher. The agent runs the
+  venv's weezwatcher with the repo as its working directory, so python-dotenv
+  picks up the .env there.
+
+    cp launchd/com.weezwatcher.agent.plist ~/Library/LaunchAgents/
+    launchctl load   ~/Library/LaunchAgents/com.weezwatcher.agent.plist
+    launchctl unload ~/Library/LaunchAgents/com.weezwatcher.agent.plist
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.weezwatcher.agent</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__REPO__/.venv/bin/weezwatcher</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <!-- Don't thrash if it exits immediately (e.g. bad config). -->
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/weezwatcher.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/weezwatcher.err.log</string>
+</dict>
+</plist>

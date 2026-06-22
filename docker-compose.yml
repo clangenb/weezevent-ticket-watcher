@@ -1,0 +1,16 @@
+services:
+  weezwatcher:
+    build: .
+    image: weezwatcher:latest
+    container_name: weezwatcher
+    env_file: .env
+    # STATE_FILE is set to /data/state.json in the image; persist it so restarts
+    # don't re-alert on tiers already seen.
+    environment:
+      STATE_FILE: /data/state.json
+    volumes:
+      - weezwatcher-state:/data
+    restart: unless-stopped
+
+volumes:
+  weezwatcher-state:
